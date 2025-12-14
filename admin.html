@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HyperNova Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{background:#030814;color:white;font-family:Arial}
+.box{background:#071a33;padding:20px;border-radius:14px;margin:20px;border:1px solid #1fbfff}
+button{padding:10px;border-radius:10px;border:none;background:#1fbfff;font-weight:bold}
+input{padding:10px;border-radius:10px;border:none;width:100%;margin-bottom:10px}
+</style>
+</head>
+
+<body>
+
+<div id="login" class="box">
+  <h2>Admin Login</h2>
+  <input id="adminName" placeholder="Admin username">
+  <button onclick="login()">Enter</button>
+</div>
+
+<div id="panel" style="display:none">
+  <div class="box">
+    <h3>Approve HP</h3>
+    <input id="user" placeholder="Username">
+    <input id="amount" type="number" placeholder="HP amount">
+    <button onclick="approve()">Approve</button>
+  </div>
+
+  <div class="box">
+    <h3>Admin Chat</h3>
+    <div id="chat"></div>
+    <input id="msg" placeholder="Admin message">
+    <button onclick="send()">Send</button>
+  </div>
+</div>
+
+<script src="firebase.js"></script>
+<script>
+const ADMINS = ["omer"];
+
+function login(){
+  const n = adminName.value.toLowerCase();
+  if(!ADMINS.includes(n)) return alert("Denied");
+  login.style.display="none";
+  panel.style.display="block";
+}
+
+function approve(){
+  db.ref("hp/"+user.value).transaction(v => (v||0)+Number(amount.value));
+  alert("HP added");
+}
+
+function send(){
+  db.ref("adminChat").push({text:msg.value});
+  msg.value="";
+}
+
+db.ref("adminChat").on("child_added",s=>{
+  const d=document.createElement("div");
+  d.innerText=s.val().text;
+  chat.appendChild(d);
+});
+</script>
+</body>
+</html>
